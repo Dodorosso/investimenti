@@ -1,4 +1,4 @@
-const C='inv-b35f5b00',F=['./','manifest.webmanifest','icon-192.png','icon-512.png'];
+const C='inv-25ee8c02',F=['./','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('inv-')&&x!==C).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 /* rete prima, copia salvata se manca la rete */
