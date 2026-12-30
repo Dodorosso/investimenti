@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<title>I miei investimenti</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#4fb3e8"><meta name="robots" content="noindex">
+<meta name="claude:search" content="Pagina personale per seguire tre ETF (World, Emerging Markets, Europa). In cima mostra valore totale, soldi versati, guadagno e rendimento; poi un grafico a torta dell'esposizione per nazione, il rendimento percentuale di ogni ETF in un periodo a scelta e anno per anno, e si aggiorna caricando i CSV di DEGIRO. Fondo bianco con fascia azzurra; portfolio tracker, dashboard investimenti.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Outfit:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#eef4fa);--soft:light-dark(#4b5b70,#a9b8c9);--line:light-dark(#d5dde6,#2a3b50);--sky:light-dark(#4fb3e8,#14466a);--skyink:light-dark(#10223a,#fff);--hot:light-dark(#b84a00,#ff9a52);
+--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);--s5:light-dark(#ee7fac,#e24d8b);--s6:light-dark(#008a17,#0aac23);--rest:light-dark(#aeb8c4,#66778a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Outfit,Inter,sans-serif;font-weight:600;line-height:1.08;margin:0}
+h1{font-size:clamp(30px,6vw,48px);max-width:20ch}h2{font-size:clamp(24px,4vw,32px);margin-bottom:8px}
+p{margin:0 0 12px;max-width:68ch}.soft{color:var(--soft);font-size:14px}
+.band{padding:28px max(5vw,16px)}.band>*{max-width:1160px;margin-inline:auto}
+header{background:var(--sky);color:var(--skyink)}header p{margin:16px auto 0}h1 small{display:block;font:600 16px/1.4 Inter,system-ui,sans-serif;margin-bottom:4px}#total{font-size:clamp(46px,11vw,76px)}#sum{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:4px clamp(18px,5vw,56px);margin-top:18px}#sum dt{font-size:14px}#sum dd{margin:0;font:600 clamp(20px,5.4vw,32px)/1.2 Outfit,Inter,sans-serif;white-space:nowrap}
+section{border-top:1px solid var(--line)}#mix{border:0}
+.two{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.two{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:center}}
+#pie{display:block;width:100%;max-width:380px;margin:auto}#pie path{stroke:var(--bg);stroke-width:2;cursor:pointer}#pie path:focus{outline:none;stroke:var(--ink);stroke-width:3}#pie text{fill:var(--ink);text-anchor:middle}
+.key{list-style:none;margin:0;padding:0}.key li{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.dot{width:14px;height:14px;border-radius:4px;display:inline-block;flex:none}.key b,td{font-variant-numeric:tabular-nums}
+details{margin-top:14px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}label{font-size:14px;color:var(--soft)}
+input,select,button,.file{font:inherit;min-height:44px;border-radius:8px;border:1px solid var(--soft);background:var(--bg);color:var(--ink);padding:8px 12px}
+button,.file{cursor:pointer}button[aria-pressed=true]{background:var(--ink);color:var(--bg)}:focus-visible{outline:3px solid var(--s1);outline-offset:2px}
+.dates{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-right:max(0px,100% - 440px)}.dates input{width:100%;display:block}
+.tiles{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:20px 0}.tiles .big{font-size:36px}.tiles span{display:flex;gap:8px;align-items:center;font-size:14px}
+.chart{position:relative}#line{display:block;width:100%;height:270px;touch-action:pan-y}#line text{fill:var(--soft);font-size:13px}
+#tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 10px;font-size:13px;white-space:nowrap;display:none}
+table{width:100%;border-collapse:collapse}th,td{text-align:right;padding:10px 4px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:bottom}th:first-child,td:first-child{text-align:left}th{color:var(--soft);font-weight:600}
+.scroll{overflow-x:auto}.etf{display:grid;gap:8px 12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:14px 0;border-bottom:1px solid var(--line)}.etf strong{grid-column:1/-1;overflow-wrap:anywhere}.etf input,.etf select{width:100%}
+.file{display:inline-flex;align-items:center;background:var(--ink);color:var(--bg);font-weight:600}.file input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}.file:focus-within{outline:3px solid var(--s1);outline-offset:2px}
+#msg{font-weight:600}.warn{color:var(--hot);font-weight:600}
+</style></head><body>
+<header class="band"><h1><small>Valore del portafoglio</small><span id="total">–</span></h1><dl id="sum"></dl><p id="status">Carico i dati…</p></header>
+
+<section class="band" id="mix"><div class="two">
+<svg id="pie" viewBox="0 0 320 320" role="img" aria-label="Esposizione per nazione"></svg>
+<div><h2 id="title">Dove sono i soldi</h2><ul class="key" id="key"></ul>
+<details><summary>Tutte le nazioni</summary><div class="scroll"><table id="all"></table></div></details></div></div>
+<p class="soft" style="margin-top:16px">Pesi degli indici MSCI World, Emerging Markets ed Europe al 30 novembre 2026. Le schede MSCI riportano solo le prime cinque nazioni di ogni indice: il resto finisce nelle voci “Altri”, quindi per esempio la quota francese o tedesca del World non è contata sotto Francia o Germania.</p></section>
+
+<section class="band"><h2>Quanto ha reso ogni ETF</h2>
+<p class="soft">Conta solo l'andamento del prezzo tra le due date, quindi i versamenti del PAC non lo cambiano.</p>
+<div class="dates"><label for="from">Dal<input type="date" id="from"></label><label for="to">Al<input type="date" id="to"></label></div>
+<div class="row" id="presets"></div>
+<div class="tiles" id="tiles"></div>
+<div class="chart"><svg id="line" role="img" aria-label="Andamento percentuale degli ETF nel periodo scelto"></svg><div id="tip"></div></div>
+<p class="soft" id="src"></p></section>
+
+<section class="band"><h2>Anno per anno</h2><div class="scroll"><table id="years"></table></div></section>
+
+<section class="band"><h2>Quanto hanno reso i tuoi soldi</h2>
+<p class="soft">Qui invece i versamenti contano: il rendimento annuo tiene conto di quando hai messo ogni euro, commissioni comprese.</p>
+<div class="scroll"><table id="money"></table></div></section>
+
+<section class="band"><h2>Aggiorna i dati</h2>
+<p>Da DEGIRO esporta in CSV il portafoglio e le transazioni, poi caricali qui, anche insieme. Per aggiornare basta ricaricarli.</p>
+<label class="file" for="csv">Carica i CSV<input type="file" id="csv" accept=".csv,text/csv,text/plain" multiple></label>
+<p id="msg" role="status" style="margin-top:12px"></p>
+<p class="soft">Oppure scrivi a mano quanto vale oggi ogni ETF e quanto ci hai versato.</p><div id="edit"></div>
+<h2 style="margin-top:28px">Copia di sicurezza</h2><p class="soft">I dati stanno solo su questo telefono: se cancelli i dati del browser o cambi telefono li perdi. Salva ogni tanto una copia.</p>
+<div class="row"><button id="save">Salva una copia</button><label class="file" for="back">Ripristina<input type="file" id="back" accept=".json,application/json"></label></div><p id="bmsg" role="status"></p></section>
+
+<script>
+/* Archivio locale: stessi metodi usati dalla pagina, dati solo in questo browser */
+{const K='investimenti:',mem={},rd=p=>{try{const v=localStorage.getItem(K+p);if(v)mem[p]=v}catch{}return JSON.parse(mem[p]||'null')},snap=(id,v)=>({id,exists:v!=null,data:()=>v,metadata:{fromCache:false}});
+window.claude={use:async n=>n!=='db'?null:{
+ doc:p=>({get:async()=>snap(p,rd(p)),set:async v=>{mem[p]=JSON.stringify(v);localStorage.setItem(K+p,mem[p]);navigator.storage?.persist?.()}}),
+ collection:()=>({get:async()=>{try{const r=await fetch('prezzi.json');if(!r.ok)throw 0;const j=await r.json();return{docs:Object.entries(j).map(([i,v])=>snap(i,v))}}catch{return{docs:[]}}}})}};window.__mem=()=>{rd('investimenti/stato');return mem['investimenti/stato']};}
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const W={World:{'Stati Uniti':72.85,Giappone:5.67,'Regno Unito':3.52,Canada:3.42,Svizzera:2.37,'Altri paesi sviluppati':12.17},
+ Emergenti:{Taiwan:27.2,Cina:20.28,'Corea del Sud':18.14,India:13.87,Brasile:4.09,'Altri paesi emergenti':16.42},
+ Europa:{'Regno Unito':22.94,Svizzera:15.42,Francia:14.89,Germania:13.51,'Paesi Bassi':7.93,'Altri paesi europei':25.31}};
+const eur=n=>n.toLocaleString('it-IT',{style:'currency',currency:'EUR',maximumFractionDigits:0,useGrouping:'always'});
+const pc=(n,d=1)=>n.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d})+'%';
+const sg=n=>n==null||!isFinite(n)?'n.d.':(n>0?'+':n<0?'−':'')+pc(Math.abs(n));
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const day=s=>{const[y,m,d]=s.split('-');return new Date(+y,m-1,+d)};
+const it=s=>day(s).toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'});
+const guess=n=>/emerg|\bEM\b/i.test(n)?'Emergenti':/europ|stoxx/i.test(n)?'Europa':/world|all.?country|acwi/i.test(n)?'World':'';
+const today=iso(new Date());
+
+/* ---------- dati di esempio ---------- */
+function sample(){
+ let s=7;const r=()=>{s=(s*16807)%2147483647;return s/2147483647-.5};
+ const defs=[['ESEMPIO-WORLD','ETF World','World',82,.00042,200],['ESEMPIO-EM','ETF Emerging Markets','Emergenti',29,.00036,60],['ESEMPIO-EUROPA','ETF Europa','Europa',72,.0003,40]];
+ const px=defs.map(d=>d[3]),prices={},tx=[];defs.forEach(d=>prices[d[0]]=[]);
+ let last='';
+ for(let d=new Date(2023,11,29);iso(d)<='2026-12-28';d.setDate(d.getDate()+1)){
+  if(d.getDay()%6===0)continue;const c=r()*.016,k=iso(d),dip=k>'2025-02-18'&&k<'2025-04-08'?-.0032:0;
+  defs.forEach((e,i)=>{px[i]*=1+e[4]+c+dip+r()*.009;prices[e[0]].push([k,+px[i].toFixed(3)]);
+   if(k>='2024-01-05'&&k.slice(0,7)!==last)tx.push({d:k,isin:e[0],name:e[1],q:e[5]/px[i],p:px[i],t:-e[5]})});
+  if(k>='2024-01-05')last=k.slice(0,7);
+ }
+ return{demo:true,tx,prices,pos:defs.map((e,i)=>({isin:e[0],name:e[1],type:e[2],q:0,v:Math.round(tx.filter(t=>t.isin===e[0]).reduce((a,t)=>a+t.q,0)*px[i])}))};
+}
+let S=sample(),db=null,feed={};
+
+/* ---------- calcoli ---------- */
+function series(isin){
+ if(S.demo)return S.prices[isin]||[];
+ const f=feed[isin]?.points;if(f?.length>1)return f;
+ const m=new Map((S.tx||[]).filter(t=>t.isin===isin&&t.p>0).map(t=>[t.d,t.p]));
+ const p=S.pos.find(x=>x.isin===isin);if(p?.last>0&&S.posDate)m.set(S.posDate,p.last);
+ return[...m].sort((a,b)=>a[0]<b[0]?-1:1);
+}
+function at(s,d){let lo=0,hi=s.length;while(lo<hi){const m=lo+hi>>1;s[m][0]<=d?lo=m+1:hi=m}return lo?s[lo-1]:null}
+function ret(s,a,b){const x=at(s,a),y=at(s,b);return x&&y&&y[0]>x[0]?(y[1]/x[1]-1)*100:null}
+function xirr(cf){
+ const t0=day(cf[0][0]),f=r=>cf.reduce((a,[d,v])=>a+v/(1+r)**((day(d)-t0)/31557600000),0);
+ let lo=-.99,hi=10;if(f(lo)*f(hi)>0)return null;
+ for(let i=0;i<90;i++){const m=(lo+hi)/2;f(lo)*f(m)<=0?hi=m:lo=m}return lo*100;
+}
+const shift=(s,days)=>{const d=day(s);d.setDate(d.getDate()+days);return iso(d)};
+const span=()=>{const a=S.pos.map(p=>series(p.isin)).filter(s=>s.length);return a.length?[a.map(s=>s[0][0]).sort()[0],a.map(s=>s.at(-1)[0]).sort().at(-1)]:[today,today]};
+
+/* ---------- disegno ---------- */
+function mix(){
+ const tot=S.pos.reduce((a,p)=>a+p.v,0),m={};
+ for(const p of S.pos)for(const[k,w]of Object.entries(W[p.type]||{'Da classificare':100})){const sum=W[p.type]?Object.values(W[p.type]).reduce((a,b)=>a+b):100;m[k]=(m[k]||0)+(tot?p.v*w/sum/tot*100:0)}
+ const all=Object.entries(m).sort((a,b)=>b[1]-a[1]),named=all.filter(x=>!/^Altri|^Da /.test(x[0]));
+ const top=named.slice(0,6).map((x,i)=>[...x,`var(--s${i+1})`]),rest=100-top.reduce((a,x)=>a+x[1],0);
+ const sl=tot?[...top,['Resto del mondo',rest,'var(--rest)']].filter(x=>x[1]>.01):[];
+ let a=-Math.PI/2,h='';const pt=(r,t)=>`${160+r*Math.cos(t)} ${160+r*Math.sin(t)}`;
+ sl.forEach((x,i)=>{const b=a+Math.min(x[1]/100,.9999)*2*Math.PI,g=b-a>Math.PI?1:0;
+  h+=`<path tabindex="0" data-i="${i}" fill="${x[2]}" aria-label="${esc(x[0])} ${pc(x[1])}" d="M${pt(154,a)}A154 154 0 ${g} 1 ${pt(154,b)}L${pt(88,b)}A88 88 0 ${g} 0 ${pt(88,a)}Z"/>`;a=b});
+ $('pie').innerHTML=h+'<text x="160" y="164" font-size="44" font-weight="600" id="pn" font-family="Outfit,Inter,sans-serif"></text><text x="160" y="192" font-size="16" id="pl"></text>';
+ const show=i=>{if(sl[i]){$('pn').textContent=pc(sl[i][1]);$('pl').textContent=sl[i][0]}};show(0);
+ $('pie').querySelectorAll('path').forEach(p=>['pointerenter','click','focus'].forEach(e=>p.addEventListener(e,()=>show(+p.dataset.i))));
+ $('key').innerHTML=sl.map(x=>`<li><i class="dot" style="background:${x[2]}"></i>${esc(x[0])}<b>${pc(x[1])}</b></li>`).join('');
+ $('all').innerHTML='<tr><th>Nazione</th><th>Quota</th><th>Valore</th></tr>'+all.map(x=>`<tr><td>${esc(x[0])}</td><td>${pc(x[1])}</td><td>${eur(tot*x[1]/100)}</td></tr>`).join('');
+ $('title').textContent=named[0]&&tot?`${named[0][0]}: ${pc(named[0][1],0)} dei soldi investiti`:'Dove sono i soldi';
+ $('status').textContent=S.demo?'Dati di esempio, non i tuoi: portafoglio inventato con prezzi simulati.':`${S.pos.length} ETF, ${S.pos.some(p=>p.live)?'prezzi del '+it(endDay())+', quote del '+it(S.posDate):'dati del '+it(S.posDate||S.updated||today)}.`;
+}
+const endDay=()=>S.demo?span()[1]:[S.posDate||today,...S.pos.map(p=>p.live||'')].sort().at(-1);
+/* quote × ultimo prezzo, se più recente dei dati caricati */
+function revalue(){if(!S.demo)for(const p of S.pos){const l=feed[p.isin]?.last;delete p.live;if(l&&p.q>0&&l[1]>0&&l[0]>(S.posDate||'')){p.v=p.q*l[1];p.live=l[0]}}}
+function basis(p){const t=(S.tx||[]).filter(t=>t.isin===p.isin&&t.d<=endDay());if(t.length)return{buy:-t.reduce((a,x)=>a+Math.min(0,x.t),0),back:t.reduce((a,x)=>a+Math.max(0,x.t),0)};return p.c>0?{buy:p.c,back:0}:null}
+function summary(){
+ const tot=S.pos.reduce((a,p)=>a+p.v,0),live=S.pos.filter(p=>p.v>0),ids=new Set(S.pos.map(p=>p.isin));
+ const gone=[...new Set((S.tx||[]).map(t=>t.isin))].filter(i=>!ids.has(i)).map(isin=>({isin})),b=[...S.pos.filter(p=>p.v>0||basis(p)),...gone].map(basis);
+ const ok=live.length&&b.every(Boolean),buy=ok?b.reduce((a,x)=>a+x.buy,0):0,back=ok?b.reduce((a,x)=>a+x.back,0):0,g=tot+back-buy;
+ $('total').textContent=eur(tot);
+ $('sum').innerHTML=[['Versati da te',ok?eur(buy):'n.d.'],['Guadagno',ok?(g>0?'+':g<0?'−':'')+eur(Math.abs(g)):'n.d.'],['Rendimento',ok&&buy?sg(g/buy*100):'n.d.']].map(x=>`<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('');
+ if(!ok)$('status').textContent+=' Per vedere versamenti e guadagno carica le transazioni di DEGIRO o scrivi qui sotto quanto hai versato.';
+ else if(back)$('status').textContent+=` Nel guadagno sono contati ${eur(back)} già incassati dalle vendite.`;
+}
+const col=i=>i<6?`var(--s${i+1})`:'var(--rest)';
+function perf(){
+ const a=$('from').value,b=$('to').value,ok=a&&b&&a<b;
+ $('tiles').innerHTML=S.pos.map((p,i)=>{const s=series(p.isin),r=ok?ret(s,a,b):null;
+  return`<div><span><i class="dot" style="background:${col(i)}"></i>${esc(p.name)}</span><div class="big">${sg(r)}</div>${r==null?`<span class="soft">${!ok?'Date non valide':s.length>1?'Prezzi dal '+it(s[0][0])+' al '+it(s.at(-1)[0]):'Mancano i prezzi'}</span>`:''}</div>`}).join('');
+ const own=!S.demo&&S.pos.some(p=>!(feed[p.isin]?.points?.length>1));
+ $('src').textContent=S.demo?'Prezzi simulati, solo per mostrare come funziona.':own?'Per gli ETF senza storico completo uso i prezzi dei tuoi acquisti: il valore è quello dell’ultimo acquisto prima di ogni data, quindi è approssimato.':'Prezzi giornalieri in euro da justETF, dividendi compresi.';
+ draw();
+ document.querySelectorAll('#presets button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.a===a&&x.dataset.b===b));
+}
+function draw(){
+ const v=$('line'),w=v.clientWidth,H=270,a=$('from').value,b=$('to').value;v.innerHTML='';$('tip').style.display='none';v.onpointermove=v.onpointerleave=null;
+ if(!w||!a||!b||a>=b)return;
+ const L=S.pos.map((p,i)=>{const s=series(p.isin),x=at(s,a);return x?{p,i,s,base:x[1],pts:[[a,0],...s.filter(q=>q[0]>a&&q[0]<=b).map(q=>[q[0],(q[1]/x[1]-1)*100])]}:null}).filter(l=>l&&l.pts.length>1);
+ if(!L.length)return;
+ const ys=L.flatMap(l=>l.pts.map(q=>q[1]));let lo=Math.min(0,...ys),hi=Math.max(0,...ys);if(hi-lo<1)hi=lo+1;
+ const step=[.5,1,2,5,10,20,50,100,200,500].find(s=>(hi-lo)/s<=5)||1000;lo=Math.floor(lo/step)*step;hi=Math.ceil(hi/step)*step;
+ const t0=+day(a),t1=+day(b),l0=52,X=d=>l0+(+day(d)-t0)/(t1-t0)*(w-l0-8),Y=y=>12+(hi-y)/(hi-lo)*(H-44);
+ let h='';for(let y=lo;y<=hi+1e-9;y+=step)h+=`<line x1="${l0}" x2="${w-8}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--${Math.abs(y)<1e-9?'soft':'line'})"/><text x="${l0-8}" y="${Y(y)+4}" text-anchor="end">${pc(y,step<1?1:0).replace('-','−')}</text>`;
+ h+=`<text x="${l0}" y="${H-6}">${it(a)}</text><text x="${w-8}" y="${H-6}" text-anchor="end">${it(b)}</text>`;
+ h+=L.map(l=>`<path fill="none" stroke="${col(l.i)}" stroke-width="2" stroke-linejoin="round" d="M${l.pts.map(q=>X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)).join('L')}"/>`).join('')+`<line id="cx" y1="12" y2="${H-32}" stroke="var(--ink)" visibility="hidden"/>`;
+ v.innerHTML=h;
+ v.onpointermove=e=>{const x=Math.max(l0,Math.min(w-8,e.clientX-v.getBoundingClientRect().left)),d=iso(new Date(t0+(x-l0)/(w-l0-8)*(t1-t0))),c=$('cx'),t=$('tip');
+  c.setAttribute('x1',x);c.setAttribute('x2',x);c.setAttribute('visibility','visible');
+  t.innerHTML=it(d)+L.map(l=>`<br><i class="dot" style="width:9px;height:9px;background:${col(l.i)}"></i> ${esc(l.p.name.slice(0,26))} ${sg((at(l.s,d)[1]/l.base-1)*100)}`).join('');
+  t.style.display='block';t.style.left=Math.max(0,Math.min(w-t.offsetWidth,x+12>w-t.offsetWidth?x-t.offsetWidth-12:x+12))+'px'};
+ v.onpointerleave=()=>{$('tip').style.display='none';$('cx').setAttribute('visibility','hidden')};
+}
+function tables(){
+ const[f,l]=span(),ys=[];for(let y=+l.slice(0,4);y>=+f.slice(0,4);y--)ys.push(y);
+ const yr=(s,y)=>{if(!s.length)return[null];const a=(y-1)+'-12-31',b=y+'-12-31',part=s[0][0]>a;return[ret(s,part?s[0][0]:a,b),part]};
+ let any=0;
+ $('years').innerHTML='<tr><th>Anno</th>'+S.pos.map(p=>`<th>${esc(p.name)}</th>`).join('')+'</tr>'+ys.map(y=>{const c=S.pos.map(p=>yr(series(p.isin),y));if(c.every(x=>x[0]==null))return'';
+  return`<tr><td>${y}${y==+today.slice(0,4)?' finora':''}</td>${c.map(x=>{if(x[0]!=null&&x[1])any=1;return`<td>${sg(x[0])}${x[0]!=null&&x[1]?'*':''}</td>`}).join('')}</tr>`}).join('')+(any?`<tr><td colspan="${S.pos.length+1}" class="soft">* Anno parziale: i prezzi partono dopo il 1° gennaio.</td></tr>`:'');
+ const end=endDay();
+ $('money').innerHTML='<tr><th>ETF</th><th>Versato</th><th>Vale</th><th>All’anno</th></tr>'+S.pos.map(p=>{
+  const t=(S.tx||[]).filter(t=>t.isin===p.isin&&t.d<=end);if(!t.length)return`<tr><td>${esc(p.name)}</td><td>${p.c>0?eur(p.c):'n.d.'}</td><td>${eur(p.v)}</td><td>n.d.</td></tr>`;
+  const net=-t.reduce((a,x)=>a+x.t,0),cf=t.map(x=>[x.d,x.t]).sort((a,b)=>a[0]<b[0]?-1:1);cf.push([end,p.v]);
+  return`<tr><td>${esc(p.name)}</td><td>${eur(net)}</td><td>${eur(p.v)}</td><td>${sg(xirr(cf))}</td></tr>`}).join('');
+}
+function editor(){
+ $('edit').innerHTML=S.pos.map((p,i)=>`<div class="etf"><strong>${esc(p.name)}</strong><label for="v${i}">Vale oggi (€)<input id="v${i}" data-i="${i}" data-f="v" inputmode="decimal" value="${esc(String(Math.round(p.v*100)/100).replace('.',','))}"></label>${(S.tx||[]).some(t=>t.isin===p.isin)&&!S.demo?'':`<label for="c${i}">Versato in tutto (€)<input id="c${i}" data-i="${i}" data-f="c" inputmode="decimal" value="${esc(String(Math.round((p.c??basis(p)?.buy??0)*100)/100).replace('.',','))}"></label>`}<label for="t${i}">Tipo<select id="t${i}" data-i="${i}">${['','World','Emergenti','Europa'].map(o=>`<option value="${o}"${o===p.type?' selected':''}>${o||'Da classificare'}</option>`).join('')}</select></label></div>`).join('');
+}
+function presets(){
+ const l=span()[1],y=+l.slice(0,4),P=[['Quest’anno',y-1+'-12-31',l],['Ultimi 12 mesi',shift((y-1)+l.slice(4),0),l],['Maggio–luglio',y+'-04-30',y+'-07-31'],['Anno scorso',y-2+'-12-31',y-1+'-12-31'],['Tutto',span()[0],l]];
+ $('presets').innerHTML=P.map(p=>`<button data-a="${p[1]}" data-b="${p[2]}">${p[0]}</button>`).join('');
+ if(!$('from').value||!$('to').value){$('from').value=P[0][1];$('to').value=l}
+}
+function all(){revalue();mix();summary();presets();perf();tables();editor()}
+
+/* ---------- lettura CSV DEGIRO ---------- */
+function rows(t){
+ t=t.replace(/^\uFEFF/,'');const h=t.split(/\r?\n/)[0],D=[',',';','\t'].sort((a,b)=>h.split(b).length-h.split(a).length)[0];
+ const o=[];let r=[],c='',q=false;
+ for(let i=0;i<t.length;i++){const x=t[i];if(q){if(x==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=x}
+  else if(x==='"')q=true;else if(x===D){r.push(c.trim());c=''}else if(x==='\n'){r.push(c.trim());o.push(r);r=[];c=''}else if(x!=='\r')c+=x}
+ if(c||r.length){r.push(c.trim());o.push(r)}return o.filter(r=>r.some(Boolean));
+}
+function num(s){
+ s=String(s??'').replace(/[^\d.,-]/g,'');if(!/\d/.test(s))return NaN;
+ const c=s.lastIndexOf(','),d=s.lastIndexOf('.');
+ s=c>d?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'');return parseFloat(s);
+}
+function date(s){let m=/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/.exec(s);if(m)return`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;m=/^\d{4}-\d\d-\d\d/.exec(s);return m?m[0]:null}
+function parse(text){
+ const R=rows(text);if(R.length<2)throw Error('il file è vuoto');
+ const h=R[0].map(x=>x.toLowerCase()),find=re=>h.findIndex(x=>re.test(x));
+ const I=find(/isin/),N=find(/^(prodotto|product|produkt|produit|producto)/),Q=find(/quantit|aantal|anzahl|^amount|cantidad|^qty/),D=find(/^(data|date|datum|fecha)/);
+ if(I<0||Q<0)throw Error('non trovo le colonne ISIN e Quantità');
+ const id=r=>(/[A-Z]{2}[A-Z0-9]{9}\d/.exec(r[I]||'')||[])[0];
+ if(D>=0){
+  const P=find(/quotazione|prezzo|price|koers|^kurs|cours|precio/),T=h.map((x,i)=>/^(totale|total|totaal|gesamt)/.test(x)?i:-1).filter(i=>i>=0).pop()??-1;
+  const tx=R.slice(1).map(r=>{const q=num(r[Q]),p=num(r[P]);let t=T<0?NaN:num(r[T]);if(isNaN(t)&&T>=0)t=num(r[T+1]);if(isNaN(t))t=-q*p;return{d:date(r[D]),isin:id(r),name:r[N]||'',q,p,t}}).filter(t=>t.d&&t.isin&&isFinite(t.q)&&isFinite(t.p));
+  if(!tx.length)throw Error('non ho riconosciuto nessuna transazione');return{kind:'tx',tx};
+ }
+ let V=find(/(valore|value|waarde|wert|montant|valor).*eur/);if(V<0)V=h.length-1;const L=find(/ultimo|chiusura|clos|slot|schluss|cl[oô]ture|cierre|prezzo|price/);
+ const pos=R.slice(1).map(r=>({isin:id(r),name:r[N]||id(r),q:num(r[Q]),last:L<0?null:num(r[L])||null,v:num(r[V])})).filter(p=>p.isin&&isFinite(p.v)&&p.q);
+ if(!pos.length)throw Error('non ho riconosciuto nessun ETF');return{kind:'pos',pos};
+}
+function load(list){
+ const n=S.demo?{demo:false,pos:[],tx:[]}:{...S,pos:S.pos.map(p=>({...p})),tx:[...S.tx||[]]},old=Object.fromEntries(n.pos.map(p=>[p.isin,p])),out=[];
+ for(const f of list){
+  if(f.kind==='pos'){n.pos=f.pos;n.posDate=today;n.fromFile=true;out.push(f.pos.length+' ETF')}
+  else{const ds=f.tx.map(t=>t.d).sort();n.tx=[...n.tx.filter(t=>t.d<ds[0]||t.d>ds.at(-1)),...f.tx].sort((a,b)=>a.d<b.d?-1:1);out.push(f.tx.length+' transazioni')}
+ }
+ const held={},then={};for(const t of n.tx){const h=held[t.isin]??={q:0};h.q+=t.q;if(t.d<=n.posDate)then[t.isin]=h.q;h.p=t.p;h.name=t.name;h.d=t.d}
+ /* transazioni nuove e complete: le quote si ricavano da lì */
+ if(n.fromFile&&!list.some(f=>f.kind==='pos')&&n.tx.at(-1)?.d>n.posDate&&n.pos.every(p=>Math.abs((then[p.isin]||0)-p.q)<.01))n.fromFile=false;
+ if(!n.fromFile){n.pos=Object.entries(held).filter(([,h])=>h.q>1e-6).map(([isin,h])=>({isin,name:h.name,q:h.q,last:h.p,v:h.q*h.p}));n.posDate=n.tx.at(-1)?.d;if(n.pos.some(p=>!feed[p.isin]?.last))out.push('valore stimato con l’ultimo prezzo di acquisto per gli ETF senza prezzi giornalieri')}
+ else if(n.tx.length&&n.pos.some(p=>held[p.isin]&&Math.abs(held[p.isin].q-p.q)>.01))out.push('attenzione: le quote del portafoglio e delle transazioni non coincidono, esporta di nuovo entrambi i file');
+ n.pos.forEach(p=>{p.type=old[p.isin]?.type??guess(p.name);if(old[p.isin]?.c>0)p.c=old[p.isin].c});if(n.pos.some(p=>!p.type))out.push('scegli qui sotto il tipo degli ETF che non ho riconosciuto');
+ n.updated=today;return[n,out];
+}
+/* ---------- salvataggio ---------- */
+let ready=false;
+async function save(txt){
+ if(!db||!ready){$('msg').textContent=txt+' Non riesco a salvare: resta solo finché tieni aperta la pagina.';return}
+ try{await db.doc('investimenti/stato').set(JSON.parse(JSON.stringify(S)));$('msg').textContent=txt+' Salvato.'}
+ catch(e){$('msg').textContent=txt+' Salvataggio non riuscito, riprova.'}
+}
+$('csv').addEventListener('change',async e=>{
+ const fs=[...e.target.files],good=[],bad=[];
+ for(const f of fs){try{good.push(parse(await f.text()))}catch(x){bad.push(f.name+': '+x.message)}}
+ e.target.value='';let m=bad.length?'Non letto: '+bad.join('; ')+'. ':'';
+ if(!good.length){$('msg').textContent=m;return}
+ const[n,out]=load(good);S=n;$('from').value='';$('to').value='';all();save(m+'Caricati '+out.join(', ')+'.');
+});
+$('edit').addEventListener('change',e=>{
+ const i=+e.target.dataset.i,sel=e.target.tagName==='SELECT',v=num(e.target.value);if(!sel&&!(v>=0)){$('msg').textContent='Scrivi un importo valido.';return}
+ if(S.demo){S={demo:false,manual:true,tx:[],pos:S.pos.map(p=>({...p,isin:p.isin.replace('ESEMPIO','MANUALE'),v:0,q:0,c:0}))};document.querySelectorAll('#edit input').forEach(x=>{if(x!==e.target)x.value='0'})}
+ if(sel)S.pos[i].type=e.target.value;else{S.pos[i][e.target.dataset.f]=v;if(e.target.dataset.f==='v')S.pos[i].q=0}
+ S.updated=today;if(!sel)S.posDate=today;mix();summary();presets();perf();tables();save('Aggiornato.');
+});
+for(const i of['from','to'])$(i).addEventListener('change',perf);
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('from').value=b.dataset.a;$('to').value=b.dataset.b;perf()}});
+window.__set=v=>{S=v;$('from').value='';$('to').value='';all();save('Copia ripristinata.')};all();const sized=new ResizeObserver(draw);sized.observe($('line'));
+(async()=>{
+ try{db=await window.claude?.use?.('db')||null;if(!db)return;
+  const s=await db.doc('investimenti/stato').get(),p=await db.collection('prezzi').get();
+  p.docs.forEach(d=>{const x=d.data();if(Array.isArray(x?.points))feed[d.id]={last:x.last,points:x.points.map(q=>Array.isArray(q)?q:[q.d,q.p])}});
+  if(!s.metadata?.fromCache)ready=true;
+  if(s.exists&&S.demo){S=JSON.parse(JSON.stringify(s.data()));$('from').value='';$('to').value=''}
+  all();
+ }catch(e){$('msg').textContent='Non riesco a leggere i dati salvati: ricarica la pagina prima di aggiornare.'}
+})();
+}
+</script><script>
+{const m=t=>document.getElementById('bmsg').textContent=t;
+document.getElementById('save').onclick=()=>{const v=window.__mem();if(!v)return m('Non ci sono ancora dati tuoi da salvare.');
+ const a=document.createElement('a'),d=new Date();a.href=URL.createObjectURL(new Blob([v],{type:'application/json'}));a.download='investimenti-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000);m('Copia salvata nei download.')};
+let next=null;document.getElementById('back').onchange=async e=>{try{const v=JSON.parse(await e.target.files[0].text());
+  if(!Array.isArray(v.pos)||!Array.isArray(v.tx)||!v.pos.every(p=>typeof p.name==='string'&&isFinite(p.v)))throw 0;
+  if(window.__mem()&&!next){next=v;e.target.value='';return m('Sostituirà i dati attuali. Scegli di nuovo il file per confermare.')}
+  next=null;e.target.value='';window.__set(v);m('Copia ripristinata.')}catch{m('Questo file non è una copia valida.')}}}
+</script></body></html>
